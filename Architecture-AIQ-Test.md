@@ -60,7 +60,7 @@ The easiest alternative is to use is terraform cloud for state file management
 - We create one private and one public subnet for each Availability zone we target (3) with a cidr range ensure no overlaps occur
 - Cillium networking can be installed here, but will be installed in ansible to keep it seperate from cloud configs
 
-> [Code Example for network](https://github.com/fahdr/aiq/terraform/network.tf)
+> [Code Example for network](https://github.com/fahdr/aiq/tree/main/terraform/network.tf)
 
 #### EKS and related
 - Create EKS cluster with the eks resource in terraform
@@ -73,7 +73,7 @@ The easiest alternative is to use is terraform cloud for state file management
 - In order to use spot instances we use spot handler resource for handling spot instance termination. This is because when a spot instance is marked for termination spot_handler can gracefully remove pods from the node
 - Autoscaling policy resource can be applied here targetting scaling by average cpu utilization of the ASG
 
-> [Code Example for eks cluster](https://github.com/fahdr/aiq/terraform/eks.tf)
+> [Code Example for eks cluster](https://github.com/fahdr/aiq/tree/main/terraform/eks.tf)
 
 #### Ingress and related
 - Get/Create DNS zones for the domain names to be used on Cloudflare
@@ -82,18 +82,18 @@ The easiest alternative is to use is terraform cloud for state file management
 - Deploy ingress controller. This can be done using helm charts of the ingress controller. WE will use nginx ingress controller and add the cluster record to the load balancer
 - This will create an ELB outside of the cluster
 
-> [Code Example for ingress](https://github.com/fahdr/aiq/terraform/ingress.tf)
+> [Code Example for ingress](https://github.com/fahdr/aiq/tree/main/terraform/ingress.tf)
 
 ### Ansible
 - Install Networking - Install the Cillium help chart. All nodes should be tainted until cillium is installed and running. Cillium can also be installed using the cli or manually to ensure idempotency
-> [Code Example for cillium](https://github.com/fahdr/aiq/ansible/cillium.yaml)
+> [Code Example for cillium](https://github.com/fahdr/aiq/tree/main/ansible/cillium.yaml)
 - Create ansible roles for each of the respective functions
     - Install aditional packages on the nodes
     - Create networking policies needed outside of EKS
     - Add packages and policies required by Compliance and security
-> [Code Example for packages](https://github.com/fahdr/aiq/ansible/packages.yaml)
+> [Code Example for packages](https://github.com/fahdr/aiq/tree/main/ansible/packages.yaml)
 - Start bootstrap of argocd
-> [Code Example for argocd](https://github.com/fahdr/aiq/ansible/argocd/values.yaml)
+> [Code Example for argocd](https://github.com/fahdr/aiq/tree/main/ansible/argocd/values.yaml)
 - Create init App of Apps
 
 ## Apps
@@ -105,33 +105,33 @@ The Apps to be deployed will use the app of apps method to bootstrap all apps re
 - First we apply helm for argocd with values for the git repo
 - Next we deploy applicationsets for each of our application stacks that contain respective applications
 - The applicationset template should loop through all the stacks and run the generator from the respective paths in the git repo
-> [Code Example for bootstrap](https://github.com/fahdr/aiq/ansible/root/templates/stack.yaml)
+> [Code Example for bootstrap](https://github.com/fahdr/aiq/tree/main/ansible/root/templates/stack.yaml)
 
 #### System Apps
 Required system apps that are critical for functionong of the cluster (mostly deployed using helm)
 - cert-manager: Uses letsencrypt to generate and auto renew certs. Can also use private CA for internal apps. Configured to connect to cloudflare to solve dns challange
-> [Code Example for cert-manager](https://github.com/fahdr/aiq/system/cert-manager/)
+> [Code Example for cert-manager](https://github.com/fahdr/aiq/tree/main/system/cert-manager/)
 
 -  external-dns: Configured to connect to cloudflare api to create dns records for apps. Can give special annotation to exclude certain apps
-> [Code Example for external-dns](https://github.com/fahdr/aiq/system/external-dns/)
+> [Code Example for external-dns](https://github.com/fahdr/aiq/tree/main/system/external-dns/)
 
 - cloudflared - Cloudflare agent to create tunnel
-> [Code Example for cloudflare](https://github.com/fahdr/aiq/system/cloudflared/)
+> [Code Example for cloudflare](https://github.com/fahdr/aiq/tree/main/system/cloudflared/)
 
 - ingress-nginx: Ingress controller . Can also use HaProxy or AWS ALB
-> [Code Example for ingress controller](https://github.com/fahdr/aiq/system/ingress-nginx/)
+> [Code Example for ingress controller](https://github.com/fahdr/aiq/tree/main/system/ingress-nginx/)
 
 - kured - kubereboot daemon for automated and safe reboots of nodes including automated cordon and drain
-> [Code Example for kured](https://github.com/fahdr/aiq/system/kured/)
+> [Code Example for kured](https://github.com/fahdr/aiq/tree/main/system/kured/)
 
 - loki - include promtail to forward logs to loki PLG  (can also use elk)
-> [Code Example for loki](https://github.com/fahdr/aiq/system/loki/)
+> [Code Example for loki](https://github.com/fahdr/aiq/tree/main/system/loki/)
 
 - kube-prometheus-stack: installs prometheus, grafana and alertmanager. Should be configured for notification delivery and scrape logs from loki
-> [Code Example for monitoring](https://github.com/fahdr/aiq/system/monitoring-system/)
+> [Code Example for monitoring](https://github.com/fahdr/aiq/tree/main/system/monitoring-system/)
 
 - rook-ceph (bonus) - Can be used to configured ceph storage - Is highly scalable, but can prove to be expense when running on cloud infrastructure
-> [Code Example for rook](https://github.com/fahdr/aiq/system/rook-ceph/)
+> [Code Example for rook](https://github.com/fahdr/aiq/tree/main/system/rook-ceph/)
 
 
 #### Platform apps
@@ -143,7 +143,7 @@ Applications that add functionality and features to the cluster and the appplica
 #### User apps
 - frontend
 - microservices
-> [Code Example for app](https://github.com/fahdr/aiq/app/)
+> [Code Example for app](https://github.com/fahdr/aiq/tree/main/app/)
 
 #### IAM
 - Create role/rolebindings for the type of users and the verbs they can access
@@ -184,7 +184,7 @@ Code is checked in
         - ArgoCd detects changes and deploys in the higher environments 
             - Environments can be segregated by namespaces or by different clusters
 
-> [Code Example for a typlical CI](https://github.com/fahdr/aiq/github/ci.yml)
+> [Code Example for a typlical CI](https://github.com/fahdr/aiq/tree/main/github/ci.yml)
         
 ### Application Packaging  
 #### Helm:
@@ -312,7 +312,7 @@ Terraform based deployments can be tested using terratest. Tests are written in 
 Ansible scripts can use anisble-test to perform sanity tests, integration test and unit tests
 and require right IAM permissions depending on the test
 
-> [Code Example for terratest](https://github.com/fahdr/aiq/tests/infra.go)
+> [Code Example for terratest](https://github.com/fahdr/aiq/tree/main/tests/infra.go)
 
 ## Kubernetes Configs tests
 Testing changes to the config repo. This can be achieved in tandum with terratest, testkube and postman
